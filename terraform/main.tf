@@ -106,10 +106,6 @@ data "aws_ami" "latest-amazon-linux-image"{
 }
 }
 
-output "aws_ami_id"{
-    value = data.aws_ami.latest-amazon-linux-image.id
-}
-
 
 resource "aws_instance" "myapp-server"{
     ami = data.aws_ami.latest-amazon-linux-image.id
@@ -130,4 +126,8 @@ user_data_replace_on_change= true
     tags = {
     Name: "${var.env_prefix}-server"
   }
+}
+
+output "ec2_public_ip"{
+    value = aws_instance.myapp-server.public_ip
 }
