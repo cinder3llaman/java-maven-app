@@ -15,7 +15,7 @@ variable my_ip{
 default = "9.170.51.252/32"
 }
 variable instance_type {
-default = t3.small"
+default = "t3.small"
 }
 variable region {
 default = "us-east-2"
@@ -71,7 +71,7 @@ resource "aws_security_group" "myapp-sg"{
         from_port = 22
         to_port = 22
         protocol = "TCP"
-        cidr_blocks = [var.my_ip]
+        cidr_blocks = [var.my_ip, var.jenkins_ip]
     }
 
      ingress {

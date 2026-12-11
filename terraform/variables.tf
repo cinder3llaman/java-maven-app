@@ -12,8 +12,11 @@ variable my_ip{
 default = "9.170.51.252/32"
 }
 variable instance_type {
-default = t3.small"
+default = "t3.small"
 }
 variable region {
 default = "us-east-2"
+}
+variable jenkins_ip{
+    default = "3.151.140.160/32"
 }
