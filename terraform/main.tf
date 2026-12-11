@@ -1,4 +1,11 @@
-
+terraform {
+    required_version = ">= 0.12"
+    backend "s3"{
+     bucket = "kay-myapp-tf-s3-bucket"
+     key = "myapp/state.tf"
+     region "us-east-2"
+    }
+}
 
 terraform {
   required_providers {
