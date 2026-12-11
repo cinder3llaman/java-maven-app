@@ -1,3 +1,5 @@
+
+
 terraform {
   required_providers {
     aws = {
@@ -6,6 +8,10 @@ terraform {
     }
   }
 }
+provider "aws" {
+  region = var.region
+}
+
 resource "aws_vpc" "myapp-vpc" {
     cidr_block = var.vpc_cidr_block
     tags = {
