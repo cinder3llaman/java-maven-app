@@ -1,26 +1,11 @@
-
-
-
-variable vpc_cidr_block{
-default = "10.0.0.0/16"
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.80.0"
+    }
+  }
 }
-variable subnet_cidr_block{
-default = "10.0.0.0/24"
-}
-variable avail_zone{}
-variable env_prefix{
-default = "dev"
-}
-variable my_ip{
-default = "9.170.51.252/32"
-}
-variable instance_type {
-default = "t3.small"
-}
-variable region {
-default = "us-east-2"
-}
-
 resource "aws_vpc" "myapp-vpc" {
     cidr_block = var.vpc_cidr_block
     tags = {
