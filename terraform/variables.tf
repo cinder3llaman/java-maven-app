@@ -11,7 +11,7 @@ variable env_prefix{
 default = "dev"
 }
 variable my_ip{
-default = "9.170.51.252/32"
+default = "153.67.41.252/32"
 }
 variable instance_type {
 default = "t3.small"
