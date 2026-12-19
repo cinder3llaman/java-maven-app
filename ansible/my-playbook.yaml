@@ -1,24 +1,21 @@
 - name: Install Docker
-  hosts: aws_ec2
+  hosts: all
   become: yes
   tasks:
-  - name: Install Docker
-    yum:
-     name: docker
-     update_cache: yes
-     state: present
-  - name: Start docker daemon
-    systemd:
-      name: docker
-      state: started
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+        update_cache: yes
 
-- name: Install Docker-compose
-  hosts: aws_ec2
-  become: true
-  tasks:
-    - name: Create docker-compose directory
-      file:
-        path: /usr/local/lib/docker/cli-plugins
-        state: directory
-        mode: '0755'
+    - name: Start docker daemon
+      ansible.builtin.systemd:
+        name: docker
+        state: started
+        enabled: yes
 
+    - name: Add ubuntu to docker group
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: yes
