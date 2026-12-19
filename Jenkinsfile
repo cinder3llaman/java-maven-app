@@ -1,34 +1,40 @@
 pipeline {   
-    agent any
-    stages {
-        stage("test") {
-            steps {
-                script {
-                    echo "Testing the application...."
-                    echo "Testing the integration...."
-                }
-            }
-        }
-        
-        stage("build") {
-            steps {
-                script {
-                    echo "Building the application...."
-                }
-            }
-        }
-
- stage("deploy") {
-    steps {
+  agent any
+  environment {
+    ANSIBLE_SERVER = "3.144.121.212"
+  }
+  stages {
+    stage("copy files to ansible server") {
+      steps {
         script {
-            withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                def dockerCmd = "echo ${PASS} | docker login -u ${USER} --password-stdin && docker run -p 3080:3080 -d kachiie/demo-app:jma-2.0"
-                sshagent(['ec2-server-key']) {
-                    sh "ssh -o StrictHostKeyChecking=no ec2-user@3.151.140.160 '${dockerCmd}'"
-                }
+          echo "copying all neccessary files to ansible control node"
+          sshagent(['ansible-server-key']) {
+            sh "scp -o StrictHostKeyChecking=no ansible/* ec2-user@3.144.121.212:/root"
+
+            withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
+              sh "scp ${keyfile} root@3.144.121.212:/root/ssh-key.pem"
             }
+          }
         }
+      }
     }
-}
-    }
-}
+    stage ("execute ansible playbook") {
+      steps {
+        script {
+          echo "calling ansible playbook to configure ec2 instances"
+          def remote = [:]
+          remote.name = "ansible"
+          remote.host = ANSIBLE_SERVER
+          remote.allowAnyHosts = true
+
+          withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
+            remote.user = user
+            remote.identityFile = keyfile
+            sshScript remote: remote, script: "prepare-ansible-server.sh"
+            sshCommand remote: remote, command: "ansible-playbook my-playbook.yaml"
+          }
+        }
+      }
+    }      
+  }
+} 
