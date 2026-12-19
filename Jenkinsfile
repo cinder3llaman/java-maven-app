@@ -33,7 +33,6 @@ pipeline {
             remote.user = user
             remote.identityFile = keyfile
             sshCommand remote: remote, command: "cd /home/ubuntu/ansible && ansible-playbook my-playbook.yaml"
-            sshCommand remote: remote, command: "ansible-playbook my-playbook.yaml"
           }
         }
       }
