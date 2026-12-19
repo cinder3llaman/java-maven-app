@@ -10,7 +10,7 @@ pipeline {
           echo "copying all neccessary files to ansible control node"
           sshagent(['ansible-server-key']) {
                 sh """
-        ssh -o StrictHostKeyChecking=no ubuntu@3.144.121.212 'mkdir -p /home/ubuntu/ansible /home/ubuntu/.ssh'
+        ssh -o StrictHostKeyChecking=no ubuntu@${ANSIBLE_SERVER} 'mkdir -p /home/ubuntu/ansible /home/ubuntu/.ssh'
         scp -o StrictHostKeyChecking=no ansible/* ubuntu@3.144.121.212:/home/ubuntu/ansible/
       """
             withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
@@ -30,7 +30,7 @@ pipeline {
           echo "calling ansible playbook to configure ec2 instances"
           def remote = [:]
           remote.name = "ansible-server"
-          remote.host = "3.144.121.212"
+          remote.host = ANSIBLE_SERVER
           remote.allowAnyHosts = true
 
           withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
