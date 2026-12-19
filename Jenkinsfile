@@ -14,7 +14,7 @@ pipeline {
         scp -o StrictHostKeyChecking=no ansible/* ubuntu@3.144.121.212:/home/ubuntu/ansible/
       """
             withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-              sh "scp ${keyfile} ubuntu@3.144.121.212:/home/ubuntu/ssh-key.pem"
+              sh 'scp $keyfile ubuntu@3.144.121.212:/home/ubuntu/ssh-key.pem'
             }
           }
         }
