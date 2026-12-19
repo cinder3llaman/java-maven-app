@@ -30,11 +30,6 @@ pipeline {
           remote.allowAnyHosts = true
 
           withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-            withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-            sh "ssh -o StrictHostKeyChecking=no ${user}@3.144.121.212 'rm -f /home/ubuntu/ssh-key.pem'"
-            sh "scp -o StrictHostKeyChecking=no ${keyfile} ${user}@3.144.121.212:/home/ubuntu/ssh-key.pem"
-            sh "ssh -o StrictHostKeyChecking=no ${user}@3.144.121.212 'chmod 600 /home/ubuntu/ssh-key.pem'"
-}
             remote.user = user
             remote.identityFile = keyfile
             sshScript remote: remote, script: "prepare-ansible-server.sh"
