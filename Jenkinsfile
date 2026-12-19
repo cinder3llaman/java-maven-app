@@ -14,7 +14,11 @@ pipeline {
         scp -o StrictHostKeyChecking=no ansible/* ubuntu@3.144.121.212:/home/ubuntu/ansible/
       """
             withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-              sh 'scp $keyfile ubuntu@3.144.121.212:/home/ubuntu/ssh-key.pem'
+              sh '''
+               ssh -i $keyfile -o StrictHostKeyChecking=no ubuntu@3.144.121.212 'rm -f /home/ubuntu/ssh-key.pem'
+               scp -i $keyfile -o StrictHostKeyChecking=no $keyfile ubuntu@3.144.121.212:/home/ubuntu/ssh-key.pem
+               ssh -i $keyfile -o StrictHostKeyChecking=no ubuntu@3.144.121.212 'chmod 400 /home/ubuntu/ssh-key.pem'
+              '''
             }
           }
         }
@@ -30,11 +34,6 @@ pipeline {
           remote.allowAnyHosts = true
 
           withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-            sh '''
-              ssh -o StrictHostKeyChecking=no ubuntu@$ANSIBLE_SERVER 'rm -f /home/ubuntu/ssh-key.pem'
-              scp -o StrictHostKeyChecking=no $keyfile ubuntu@$ANSIBLE_SERVER:/home/ubuntu/ssh-key.pem
-              ssh -o StrictHostKeyChecking=no ubuntu@$ANSIBLE_SERVER 'chmod 400 /home/ubuntu/ssh-key.pem'
-            '''
             remote.user = user
             remote.identityFile = keyfile
             sshCommand remote: remote, command: "cd /home/ubuntu/ansible && ansible-playbook my-playbook.yaml"
