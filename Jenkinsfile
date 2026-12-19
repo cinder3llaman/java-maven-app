@@ -9,10 +9,12 @@ pipeline {
         script {
           echo "copying all neccessary files to ansible control node"
           sshagent(['ansible-server-key']) {
-            sh "scp -o StrictHostKeyChecking=no ansible/* ec2-user@3.144.121.212:/root"
-
+                sh """
+        ssh -o StrictHostKeyChecking=no ubuntu@3.144.121.212 'mkdir -p /home/ubuntu/ansible /home/ubuntu/.ssh'
+        scp -o StrictHostKeyChecking=no ansible/* ubuntu@3.144.121.212:/home/ubuntu/ansible/
+      """
             withCredentials([sshUserPrivateKey(credentialsId: 'ansible-server-key', keyFileVariable: 'keyfile', usernameVariable: 'user')]) {
-              sh "scp ${keyfile} root@3.144.121.212:/root/ssh-key.pem"
+              sh "scp ${keyfile} ubuntu@3.144.121.212:/home/ubuntu/ssh-key.pem"
             }
           }
         }
