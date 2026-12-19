@@ -1,13 +1,24 @@
----
-- name: configure nginx web server
-  hosts: droplet
+- name: Install Docker
+  hosts: aws_ec2
+  become: yes
+  tasks:
+  - name: Install Docker
+    yum:
+     name: docker
+     update_cache: yes
+     state: present
+  - name: Start docker daemon
+    systemd:
+      name: docker
+      state: started
+
+- name: Install Docker-compose
+  hosts: aws_ec2
   become: true
-  tasks: 
-  - name: install nginx server
-    dnf:  
-      name: nginx 
-      state: latest
-  - name: start nginx server
-    service: 
-     name: nginx 
-     state: started
+  tasks:
+    - name: Create docker-compose directory
+      file:
+        path: /usr/local/lib/docker/cli-plugins
+        state: directory
+        mode: '0755'
+
